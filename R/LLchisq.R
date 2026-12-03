@@ -59,6 +59,14 @@ LLchisq <- function(modelList, basis.set = NULL, direction = NULL, interactions 
     
     M2 <- sapply(satModelList, logLik)
     
+    if(any(is.na(c(M1, M2)))) {
+      
+      warning("Log-likelihoods are not available for one or more models, so Chi-squared test cannot be computed. Use Fisher's C instead.", call. = FALSE)
+      
+      return(data.frame(Chisq = NA, df = NA, P.Value = NA))
+      
+    }
+    
     M_diff <- M1 - M2
     
     if(conserve == TRUE) {
@@ -108,7 +116,7 @@ getSatModels <- function(b, modelList, data) {
     
     model <- modelList[[i]]
     
-    y <- all_vars_trans(model)[1]
+    y <- all_vars_trans(model, smoothed = TRUE)[1]
     
     newVars <- na.omit(unlist(lapply(b, function(x) if(x[2] == y) x[-c(2)] else NA)))
     
